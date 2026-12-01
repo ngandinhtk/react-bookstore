@@ -2,10 +2,10 @@ import http from 'node:http';
 import {readFile,mkdir,stat} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {createStore} from './discussion-store.js';
+import {createStore} from './netlify/server/data/discussion-store.js';
 import {createCatalog} from './catalog.js';
-import {createAiCatalogEnrichment} from './ai-catalog.js';
-import {validateOrder} from './order-submission.js';
+import {createAiCatalogEnrichment} from './netlify/server/data/ai-catalog.js';
+import {validateOrder} from './netlify/server/data/order-submission.js';
 const root=path.dirname(fileURLToPath(import.meta.url));
 export async function createApp({database=path.join(root,'data','discussions.sqlite'),catalog=createCatalog(),orderSheetUrl=process.env.GOOGLE_SHEETS_ORDER_URL,orderToken=process.env.GOOGLE_SHEETS_ORDER_TOKEN,fetcher=fetch}={}){
  if(database!==':memory:')await mkdir(path.dirname(database),{recursive:true});const store=createStore(database);
