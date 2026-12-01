@@ -15,15 +15,17 @@ export function inferCategory(title,author=''){
   return 'K\u1ef9 n\u0103ng s\u1ed1ng';
 }
 
-export function createAiCatalogEnrichment({apiKey=process.env.GEMINI_API_KEY,model=process.env.GEMINI_MODEL||'gemini-2.5-flash',cacheFile}={}){
+export function createAiCatalogEnrichment({apiKey=process.env.GEMINI_API_KEY,model=process.env.GEMINI_MODEL||'gemini-2.5-flash',cacheFile,cacheStorage}={}){
   let cache=null;
   async function load(){
     if(cache)return cache;
+    if(cacheStorage){try{cache=await cacheStorage.load()}catch{cache={}}return cache}
     if(!cacheFile)return cache={};
     try{cache=JSON.parse(await readFile(cacheFile,'utf8'))}catch{cache={}}
     return cache;
   }
   async function save(){
+    if(cacheStorage){try{await cacheStorage.save(cache)}catch{}return}
     if(!cacheFile)return;
     await mkdir(path.dirname(cacheFile),{recursive:true});
     await writeFile(cacheFile,JSON.stringify(cache,null,2),'utf8');
