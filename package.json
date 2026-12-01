@@ -11,6 +11,8 @@
     "test:ui": "esbuild verify-ui.jsx --bundle --platform=node --format=esm --packages=external --loader:.css=empty --outfile=.verify-ui.mjs && node .verify-ui.mjs"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.12",
+    "@netlify/database": "^2.0.4",
     "@netlify/server": "^0.1.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
