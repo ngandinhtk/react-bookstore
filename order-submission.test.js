@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateOrder } from './order-submission.js';
+import { validateOrder } from './netlify/server/data/order-submission.js';
 
 const books = [
   { id: 21, title: 'Book One', price: 120000, stock: 3 },

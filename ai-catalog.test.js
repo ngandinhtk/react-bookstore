@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {inferCategory,createAiCatalogEnrichment} from './ai-catalog.js';
+import {inferCategory,createAiCatalogEnrichment} from './netlify/server/data/ai-catalog.js';
 
 test('infers a useful category without AI',()=>{assert.equal(inferCategory('Đọc vị bất kỳ ai'),'Tâm lý');assert.equal(inferCategory('TikTok Marketing'),'Kinh doanh');assert.equal(inferCategory('Triết học cuộc đời'),'Triết học')});
 

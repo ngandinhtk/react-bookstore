@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import {createStore} from './discussion-store.js';
+import {createStore} from './netlify/server/data/discussion-store.js';
 import {createApp} from './server.js';
 import {normalize} from './src/books.js';
 test('Vietnamese search ignores accents',()=>assert.equal(normalize('Đặng Thái Sơn'),'dang thai son'));
