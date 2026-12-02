@@ -15,4 +15,4 @@ h1,h2,h3,.brand,.cover strong{font-family:Georgia,'Times New Roman',serif}h1{fon
 
 .book-description{margin:20px 0}.book-description h3{font:600 11px var(--font-sans);letter-spacing:1.2px;text-transform:uppercase;color:var(--green);margin:0 0 8px}.book-description p{margin:0;line-height:1.8;color:var(--ink)}
 
-.hero-cover{padding:0;overflow:hidden;background:transparent}.hero-cover img{display:block;width:100%;height:100%;object-fit:cover}.hero-cover-first{left:40px;top:55px;z-index:2}.hero-cover-second{right:27px;top:92px}@media(max-width:950px){.hero-cover-first{left:10px}.hero-cover-second{right:0}}@media(max-width:600px){.hero-cover-first{left:35px;top:25px}.hero-cover-second{right:20px;top:55px}}
+.hero-cover{padding:0;overflow:hidden;background:#faf9f6}.hero-cover img{display:block;width:100%;height:100%;object-fit:contain}.hero-cover-first{left:40px;top:55px;z-index:2}.hero-cover-second{right:27px;top:92px}@media(max-width:950px){.hero-cover-first{left:10px}.hero-cover-second{right:0}}@media(max-width:600px){.hero-cover-first{left:35px;top:25px}.hero-cover-second{right:20px;top:55px}}

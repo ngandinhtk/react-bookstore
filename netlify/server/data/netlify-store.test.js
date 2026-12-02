@@ -2,6 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createBlobsCacheStorage, createNetlifyDiscussionStore } from './netlify-store.js';
 
+test('Netlify storage adapters defer platform configuration until storage is used', () => {
+  assert.doesNotThrow(() => createNetlifyDiscussionStore());
+  assert.doesNotThrow(() => createBlobsCacheStorage());
+});
+
 test('Netlify discussion storage scopes posts and flattens nested replies', async () => {
   const rows = [];
   const database = {

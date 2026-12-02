@@ -3,12 +3,17 @@ import { getStore } from '@netlify/blobs';
 import { getDatabase } from '@netlify/database';
 import { validatePost } from './discussion-store.js';
 
-export function createNetlifyDiscussionStore(database = getDatabase()) {
-  const { sql } = database;
+export function createNetlifyDiscussionStore(database) {
+  let connection = database;
+  const getSql = () => {
+    if (!connection) connection = getDatabase();
+    return connection.sql;
+  };
 
   return {
     close() {},
     async list(bookId) {
+      const sql = getSql();
       const rows = await sql`
         SELECT id, book_id, name, body, spoiler, parent_id, created_at
         FROM posts
@@ -27,6 +32,7 @@ export function createNetlifyDiscussionStore(database = getDatabase()) {
     },
     async add(bookId, input) {
       const post = validatePost(input);
+      const sql = getSql();
       let parentId = post.parentId;
       if (parentId !== null) {
         const [parent] = await sql`
@@ -60,13 +66,19 @@ export function createNetlifyDiscussionStore(database = getDatabase()) {
   };
 }
 
-export function createBlobsCacheStorage(store = getStore('stillleaf-ai-catalog')) {
+export function createBlobsCacheStorage(store) {
+  let blobsStore = store;
+  const getBlobsStore = () => {
+    if (!blobsStore) blobsStore = getStore('stillleaf-ai-catalog');
+    return blobsStore;
+  };
+
   return {
     async load() {
-      return await store.get('enrichment-cache', { type: 'json' }) || {};
+      return await getBlobsStore().get('enrichment-cache', { type: 'json' }) || {};
     },
     async save(cache) {
-      await store.setJSON('enrichment-cache', cache);
+      await getBlobsStore().setJSON('enrichment-cache', cache);
     },
   };
 }
