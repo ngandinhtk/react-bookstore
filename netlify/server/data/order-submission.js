@@ -43,6 +43,7 @@ export function validateOrder(input, books) {
   });
 
   const discount = voucher === 'SALE5' && !hasUnknownPrice ? Math.round(total * 0.05) : 0;
+  const shippingFee = voucher === 'FREESHIP' ? 0 : 20000;
   return {
     orderId: randomUUID(),
     createdAt: new Date().toISOString(),
@@ -50,6 +51,7 @@ export function validateOrder(input, books) {
     items,
     voucher,
     discount,
-    total: hasUnknownPrice ? null : total - discount,
+    shippingFee,
+    total: hasUnknownPrice ? null : total - discount + shippingFee,
   };
 }

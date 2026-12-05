@@ -25,7 +25,7 @@ export function mapRows(rows) {
     if (['máy đọc sách','máy đọc sách điện tử','e-reader','ereader'].includes(rawType)) productType = 'ereader';
     else if (rawType && !['sách','book'].includes(rawType)) throw Error('Loại sản phẩm không được hỗ trợ.');
     const status = get('Trạng thái bán','Trạng thái sản phẩm','Trạng thái','Trạng thái đọc').normalize('NFC').toLocaleLowerCase('vi-VN').replace(/\s+/g,' ');
-    if (status !== 'đang bán') return [];
+    if (!['đang bán', 'đã bán'].includes(status)) return [];
     const publish = get('published');
     if (['false','0','ẩn','no'].includes(publish.toLowerCase())) return [];
     const identity = get('id') || title.normalize('NFC').toLowerCase();
@@ -53,7 +53,7 @@ export function mapRows(rows) {
       color,
       ink,
       motif: productType === 'ereader' ? '▣' : '❧',
-      format: get('format','Định dạng') || (productType === 'ereader' ? '' : 'Chưa cập nhật định dạng'),
+      format: get('format','Định dạng'),
     }];
   });
 }

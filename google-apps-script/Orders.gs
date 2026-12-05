@@ -29,10 +29,17 @@ function doPost(event) {
         safeText(order.customer.name),
         safeText(order.customer.phone),
         safeText(order.customer.address),
-        safeText(JSON.stringify(order.items)),
+        safeText(formatOrderItems(order.items)),
         order.total === null ? '' : order.total,
         'New',
       ]);
+      const orderRow = sheet.getLastRow();
+      try {
+        sheet.getRange(orderRow, 6).setWrap(true);
+        sheet.autoResizeRows(orderRow, 1);
+      } catch (formatError) {
+        Logger.log('Could not format the Items cell for order ' + order.orderId + ': ' + String(formatError));
+      }
     } finally {
       lock.releaseLock();
     }
@@ -40,6 +47,10 @@ function doPost(event) {
   } catch (error) {
     return jsonResponse({ ok: false, error: 'Could not save order.' });
   }
+}
+
+function formatOrderItems(items) {
+  return items.map(item => String(item.title || 'Sản phẩm').replace(/[\r\n]+/g, ' ').trim()).join('\n');
 }
 
 function jsonResponse(value) {

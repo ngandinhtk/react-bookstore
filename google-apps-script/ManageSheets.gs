@@ -69,6 +69,13 @@ function appendOrder(spreadsheet, order) {
       order.total === null ? '' : safeCellValue(order.total),
       'New',
     ]);
+    const orderRow = orderSheet.getLastRow();
+    try {
+      orderSheet.getRange(orderRow, 6).setWrap(true);
+      orderSheet.autoResizeRows(orderRow, 1);
+    } catch (formatError) {
+      Logger.log('Could not format the Items cell: ' + String(formatError));
+    }
   } finally {
     lock.releaseLock();
   }
@@ -76,20 +83,7 @@ function appendOrder(spreadsheet, order) {
 }
 
 function formatOrderItems(items) {
-  const money = value => value === null || value === undefined
-    ? 'Ch\u01b0a ch\u1ed1t gi\u00e1'
-    : Number(value).toLocaleString('vi-VN') + ' \u0111';
-  return items.map(item => {
-    const quantity = Number(item.quantity) || 0;
-    const title = String(item.title || 'S\u1ea3n ph\u1ea9m');
-    const productId = String(item.productId || '');
-    const unitPrice = money(item.unitPrice);
-    const lineTotal = money(item.lineTotal);
-    return title + ' \u00d7 ' + quantity
-      + ' | \u0110\u01a1n gi\u00e1: ' + unitPrice
-      + ' | Th\u00e0nh ti\u1ec1n: ' + lineTotal
-      + (productId ? ' | M\u00e3 s\u00e1ch: ' + productId : '');
-  }).join('\n');
+  return items.map(item => String(item.title || 'S\u1ea3n ph\u1ea9m').replace(/[\r\n]+/g, ' ').trim()).join('\n');
 }
 function listRows(sheet) {
   const lastRow = sheet.getLastRow();

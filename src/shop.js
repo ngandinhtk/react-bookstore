@@ -1,6 +1,6 @@
 ﻿// Link nhận đơn của shop. Để trống sẽ tạm khóa nút tương ứng.
 export const shopContacts = {
-  messenger: '', // https://m.me/tenpage hoặc https://www.facebook.com/tenpage
+  messenger: 'https://www.facebook.com/profile.php?id=61564978285988',
   phone: '0924517884',
   zalo: 'https://zalo.me/84924517884',
 };

@@ -85,7 +85,7 @@ Chi tiết sách có nút mở kênh liên hệ trong tab mới và mẫu tin nh
 
 ### Apps Script quản lý Google Sheets
 
-Mã ở `google-apps-script/ManageSheets.gs` chỉ làm việc với đúng hai tab: `Book Manage` (đọc/thêm/sửa/xóa dòng) và tab đơn hàng có gid `328326034` (chỉ thêm đơn). Script không tạo hoặc xóa tab và không đọc/ghi dòng trong tab nào khác. Tab đơn hàng cần có đúng các cột: `Order ID`, `Created At`, `Name`, `Phone`, `Address`, `Items`, `Total (VND)`, `Status`; nếu tab đang trống, script tạo tiêu đề trong chính tab đó khi nhận đơn đầu tiên. Cột `Items` lưu mỗi sản phẩm trên một dòng, gồm tên, mã sản phẩm, số lượng, đơn giá và thành tiền.
+Mã ở `google-apps-script/ManageSheets.gs` chỉ làm việc với đúng hai tab: `Book Manage` (đọc/thêm/sửa/xóa dòng) và tab đơn hàng có gid `328326034` (chỉ thêm đơn). Script không tạo hoặc xóa tab và không đọc/ghi dòng trong tab nào khác. Tab đơn hàng cần có đúng các cột: `Order ID`, `Created At`, `Name`, `Phone`, `Address`, `Items`, `Total (VND)`, `Status`; nếu tab đang trống, script tạo tiêu đề trong chính tab đó khi nhận đơn đầu tiên. Cột `Items` chỉ lưu tên sách, mỗi tên trên một dòng. `Total (VND)` gồm phí vận chuyển 20.000đ, trừ khi đơn dùng mã `FREESHIP`; mã `SALE5` giảm 5% tiền sách trước khi cộng phí vận chuyển.
 
 Trong Apps Script đặt Script Properties `SPREADSHEET_ID` và `API_TOKEN`, sau đó deploy Web app chạy với quyền chủ sở hữu bảng tính. Cấu hình URL `/exec` ở máy chủ trong `GOOGLE_SHEETS_ORDER_URL` và cùng token trong `GOOGLE_SHEETS_ORDER_TOKEN`. Giữ token ở máy chủ, không đưa vào frontend.
 ### Giao diện song ngữ và đặt mua
