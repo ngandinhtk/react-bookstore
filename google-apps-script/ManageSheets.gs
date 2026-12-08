@@ -9,7 +9,7 @@ const BOOK_SHEET_NAME = 'Book Manage';
 const ORDER_SHEET_ID = 328326034;
 const ALLOWED_BOOK_ACTIONS = Object.freeze(['list', 'append', 'update', 'delete']);
 const ORDER_HEADERS = Object.freeze([
-  'Order ID', 'Created At', 'Name', 'Phone', 'Address', 'Items', 'Total (VND)', 'Status',
+  'Order ID', 'Created At', 'Name', 'Phone', 'Address', 'Items', 'Total (VND)', 'Status', 'Voucher', 'Device ID',
 ]);
 const MAX_BODY_LENGTH = 20000;
 
@@ -53,25 +53,55 @@ function appendOrder(spreadsheet, order) {
   if (!customer || typeof customer !== 'object' || !Array.isArray(order.items) || order.items.length < 1) {
     return respond({ ok: false, error: 'Invalid order.' });
   }
-  if (orderSheet.getLastRow() === 0) {
-    orderSheet.getRange(1, 1, 1, ORDER_HEADERS.length).setValues([ORDER_HEADERS.slice()]);
-  }
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    orderSheet.appendRow([
-      safeCellValue(order.orderId),
-      safeCellValue(order.createdAt),
-      safeCellValue(customer.name),
-      safeCellValue(customer.phone),
-      safeCellValue(customer.address),
-      safeCellValue(formatOrderItems(order.items)),
-      order.total === null ? '' : safeCellValue(order.total),
-      'New',
-    ]);
+    if (orderSheet.getLastRow() === 0) {
+      orderSheet.getRange(1, 1, 1, ORDER_HEADERS.length).setValues([ORDER_HEADERS.slice()]);
+    }
+    let lastColumn = orderSheet.getLastColumn();
+    let headers = orderSheet.getRange(1, 1, 1, lastColumn).getDisplayValues()[0].map(value => value.trim());
+    ['Voucher', 'Device ID'].forEach(header => {
+      if (!headers.includes(header)) {
+        lastColumn += 1;
+        orderSheet.getRange(1, lastColumn).setValue(header);
+        headers.push(header);
+      }
+    });
+
+    const voucher = typeof order.voucher === 'string' ? order.voucher.trim().toUpperCase() : '';
+    const deviceId = typeof order.deviceId === 'string' ? order.deviceId.trim().toLowerCase() : '';
+    if (voucher && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(deviceId)) {
+      return respond({ ok: false, error: 'Invalid device ID.' });
+    }
+    const voucherColumn = headers.indexOf('Voucher') + 1;
+    const deviceColumn = headers.indexOf('Device ID') + 1;
+    if (voucher && orderSheet.getLastRow() > 1) {
+      const rowCount = orderSheet.getLastRow() - 1;
+      const deviceIds = orderSheet.getRange(2, deviceColumn, rowCount, 1).getDisplayValues();
+      const vouchers = orderSheet.getRange(2, voucherColumn, rowCount, 1).getDisplayValues();
+      if (deviceIds.some((row, index) => row[0].trim().toLowerCase() === deviceId && vouchers[index][0].trim())) {
+        return respond({ ok: false, code: 'VOUCHER_ALREADY_USED', error: 'Voucher already used on this device.' });
+      }
+    }
+
+    const values = {
+      'Order ID': safeCellValue(order.orderId),
+      'Created At': safeCellValue(order.createdAt),
+      Name: safeCellValue(customer.name),
+      Phone: safeCellValue(customer.phone),
+      Address: safeCellValue(customer.address),
+      Items: safeCellValue(formatOrderItems(order.items)),
+      'Total (VND)': order.total === null ? '' : safeCellValue(order.total),
+      Status: 'New',
+      Voucher: safeCellValue(voucher),
+      'Device ID': safeCellValue(deviceId),
+    };
+    const row = headers.map(header => Object.prototype.hasOwnProperty.call(values, header) ? values[header] : '');
+    orderSheet.appendRow(row);
     const orderRow = orderSheet.getLastRow();
     try {
-      orderSheet.getRange(orderRow, 6).setWrap(true);
+      orderSheet.getRange(orderRow, headers.indexOf('Items') + 1).setWrap(true);
       orderSheet.autoResizeRows(orderRow, 1);
     } catch (formatError) {
       Logger.log('Could not format the Items cell: ' + String(formatError));

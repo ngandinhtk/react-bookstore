@@ -65,7 +65,7 @@ Có thể quản lý máy đọc sách ngay trong tab **Book Manage**, không c�
 
 Máy chủ đọc tối đa 1001 dòng sách trong A1:Z1002, lưu đệm 60 giây. Trang đang mở kiểm tra lại mỗi 60 giây; thay đổi có thể mất khoảng 1–2 phút để xuất hiện do thời điểm kiểm tra và bộ nhớ đệm Google. Không cần build lại khi chỉ sửa dữ liệu bảng.
 
-Kết nối chỉ đọc, không sửa nội dung hay quyền chia sẻ bảng. Hiện URL CSV của tab truy cập được không cần đăng nhập; website chỉ trả về các trường danh mục đã chọn, không trả về ngày mua, giá mua, tiến độ đọc hay bài học cá nhân. Nếu quyền đọc của bảng thay đổi, kết nối sẽ báo lỗi và giữ bản đọc thành công gần nhất trong bộ nhớ máy chủ. Sau khi khởi động lại mà Google không truy cập được, website báo chưa tải được danh mục.
+Kết nối chỉ đọc, không sửa nội dung hay quyền chia sẻ bảng. Nội dung và thể loại hiển thị lấy trực tiếp từ Sheets; máy chủ không gọi AI để sinh hoặc ghi đè nội dung. Hiện URL CSV của tab truy cập được không cần đăng nhập; website chỉ trả về các trường danh mục đã chọn, không trả về ngày mua, giá mua, tiến độ đọc hay bài học cá nhân. Nếu quyền đọc của bảng thay đổi, kết nối sẽ báo lỗi và giữ bản đọc thành công gần nhất trong bộ nhớ máy chủ. Sau khi khởi động lại mà Google không truy cập được, website báo chưa tải được danh mục.
 
 Bình luận vẫn ở SQLite, không ghi vào Google Sheets. Sửa nội dung/tồn kho trong Sheets không cần nhờ trợ lý thực hiện đồng bộ.
 
@@ -85,9 +85,9 @@ Chi tiết sách có nút mở kênh liên hệ trong tab mới và mẫu tin nh
 
 ### Apps Script quản lý Google Sheets
 
-Mã ở `google-apps-script/ManageSheets.gs` chỉ làm việc với đúng hai tab: `Book Manage` (đọc/thêm/sửa/xóa dòng) và tab đơn hàng có gid `328326034` (chỉ thêm đơn). Script không tạo hoặc xóa tab và không đọc/ghi dòng trong tab nào khác. Tab đơn hàng cần có đúng các cột: `Order ID`, `Created At`, `Name`, `Phone`, `Address`, `Items`, `Total (VND)`, `Status`; nếu tab đang trống, script tạo tiêu đề trong chính tab đó khi nhận đơn đầu tiên. Cột `Items` chỉ lưu tên sách, mỗi tên trên một dòng. `Total (VND)` gồm phí vận chuyển 20.000đ, trừ khi đơn dùng mã `FREESHIP`; mã `SALE5` giảm 5% tiền sách trước khi cộng phí vận chuyển.
+Mã ở `google-apps-script/ManageSheets.gs` chỉ làm việc với đúng hai tab: `Book Manage` (đọc/thêm/sửa/xóa dòng) và tab đơn hàng có gid `328326034` (chỉ thêm đơn). Script không tạo hoặc xóa tab và không đọc/ghi dòng trong tab nào khác. Tab đơn hàng cần có các cột: `Order ID`, `Created At`, `Name`, `Phone`, `Address`, `Items`, `Total (VND)`, `Status`; nếu tab đang trống, script tạo tiêu đề trong chính tab đó khi nhận đơn đầu tiên. Cột `Items` chỉ lưu tên sách, mỗi tên trên một dòng. `Total (VND)` gồm phí vận chuyển 20.000đ, trừ khi đơn dùng mã `FREESHIP`; mã `SALE5` giảm 5% tiền sách trước khi cộng phí vận chuyển.
 
-Trong Apps Script đặt Script Properties `SPREADSHEET_ID` và `API_TOKEN`, sau đó deploy Web app chạy với quyền chủ sở hữu bảng tính. Cấu hình URL `/exec` ở máy chủ trong `GOOGLE_SHEETS_ORDER_URL` và cùng token trong `GOOGLE_SHEETS_ORDER_TOKEN`. Giữ token ở máy chủ, không đưa vào frontend.
+Trong Apps Script đặt Script Properties `SPREADSHEET_ID` và `API_TOKEN`, sau đó deploy Web app chạy với quyền chủ sở hữu bảng tính. Cấu hình URL `/exec` ở máy chủ trong `GOOGLE_SHEETS_ORDER_URL` và cùng token trong `GOOGLE_SHEETS_ORDER_TOKEN`. Giữ token ở máy chủ, không đưa vào frontend. Đơn hàng thêm hai cột `Voucher` và `Device ID` vào cuối tab nếu chưa có; mỗi ID thiết bị chỉ dùng được một voucher, và voucher yêu cầu ít nhất 2 quyển sách (không tính máy đọc sách).
 ### Giao diện song ngữ và đặt mua
 
 Chọn VI / EN ở đầu trang. Lựa chọn được lưu trong trình duyệt. Các nhãn giao diện, thảo luận, trạng thái đặt mua, nội dung tin nhắn và định dạng giá/ngày đổi theo ngôn ngữ. Tên sách, mô tả từ Sheets và bình luận do người đọc viết giữ nguyên ngôn ngữ gốc. Từ điển giao diện ở `src/i18n.jsx`.

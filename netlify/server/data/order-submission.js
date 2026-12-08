@@ -20,6 +20,10 @@ export function validateOrder(input, books) {
   const products = new Map(books.map(book => [book.id, book]));
   const voucher = typeof input.voucher === 'string' ? input.voucher.trim().toUpperCase() : '';
   if (voucher && !['SALE5', 'FREESHIP'].includes(voucher)) throw new TypeError('Mã voucher không hợp lệ.');
+  const deviceId = typeof input.deviceId === 'string' ? input.deviceId.trim() : '';
+  if (voucher && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(deviceId)) {
+    throw new TypeError('Không thể xác minh mã voucher.');
+  }
   const seen = new Set();
   let total = 0;
   let hasUnknownPrice = false;
@@ -39,8 +43,14 @@ export function validateOrder(input, books) {
     const lineTotal = unitPrice === null ? null : unitPrice * quantity;
     if (lineTotal === null) hasUnknownPrice = true;
     else total += lineTotal;
-    return { productId, title: book.title, quantity, unitPrice, lineTotal };
+    return { productId, title: book.title, productType: book.productType, quantity, unitPrice, lineTotal };
   });
+
+  const bookCount = items.reduce((count, item) => count + (item.productType === 'ereader' ? 0 : item.quantity), 0);
+  if (voucher && bookCount < 2) throw new TypeError('Voucher chỉ áp dụng từ 2 quyển sách trở lên.');
+  if (voucher === 'SALE5' && hasUnknownPrice) {
+    throw new TypeError('Mã SALE5 chỉ áp dụng khi tất cả sản phẩm trong đơn có giá.');
+  }
 
   const discount = voucher === 'SALE5' && !hasUnknownPrice ? Math.round(total * 0.05) : 0;
   const shippingFee = voucher === 'FREESHIP' ? 0 : 20000;
@@ -50,6 +60,7 @@ export function validateOrder(input, books) {
     customer: { name, phone, address },
     items,
     voucher,
+    deviceId,
     discount,
     shippingFee,
     total: hasUnknownPrice ? null : total - discount + shippingFee,

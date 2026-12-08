@@ -4,31 +4,17 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createStore} from './netlify/server/data/discussion-store.js';
 import {createCatalog} from './catalog.js';
-import {createAiCatalogEnrichment} from './netlify/server/data/ai-catalog.js';
 import {validateOrder} from './netlify/server/data/order-submission.js';
 const root=path.dirname(fileURLToPath(import.meta.url));
-export async function createApp({database=path.join(root,'data','discussions.sqlite'),catalog=createCatalog(),orderSheetUrl=process.env.GOOGLE_SHEETS_ORDER_URL,orderToken=process.env.GOOGLE_SHEETS_ORDER_TOKEN,fetcher=fetch,store,aiCacheStorage}={}){
+export async function createApp({database=path.join(root,'data','discussions.sqlite'),catalog=createCatalog(),orderSheetUrl=process.env.GOOGLE_SHEETS_ORDER_URL,orderToken=process.env.GOOGLE_SHEETS_ORDER_TOKEN,fetcher=fetch,store}={}){
  if(!store){if(database!==':memory:')await mkdir(path.dirname(database),{recursive:true});store=createStore(database);}
- const aiCatalog=createAiCatalogEnrichment(aiCacheStorage?{cacheStorage:aiCacheStorage}:{cacheFile:path.join(root,'data','ai-catalog.json')});
  const json=(res,status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data))};
  const server=http.createServer(async(req,res)=>{try{
  const url=new URL(req.url,'http://localhost');const match=url.pathname.match(/^\/api\/books\/(\d+)\/discussions$/);
  if(url.pathname.startsWith('/api/')){
  if(url.pathname==='/api/books'&&req.method==='GET'){
   const data=await catalog.get();if(!data.available)return json(res,503,data);
-  const books=await aiCatalog.enrich(data.books);
-  if(orderSheetUrl&&orderToken){
-   const updates=books.map((book,i)=>({book,original:data.books[i]})).filter(({book,original})=>book.sheetRow&&(book.category!==original.category||book.description!==original.description));
-   for(let i=0;i<updates.length;i+=8){
-    await Promise.all(updates.slice(i,i+8).map(async({book})=>{
-     try{
-      const response=await fetcher(orderSheetUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sheet:'Book Manage',action:'update',row:book.sheetRow,values:{'Thể loại':book.category,'Nội dung sách':book.description},token:orderToken}),signal:AbortSignal.timeout(15000)});
-      if(!response.ok)return;const result=await response.json();if(result?.ok!==true)return;
-     }catch{}
-    }));
-   }
-  }
-  return json(res,200,{...data,books:books.map(({sheetRow,...book})=>book)});
+  return json(res,200,{...data,books:data.books.map(({sheetRow,...book})=>book)});
  }
  if(url.pathname==='/api/orders'){
  if(req.method!=='POST')return json(res,405,{error:'Phương thức không được hỗ trợ.'});
@@ -42,7 +28,7 @@ export async function createApp({database=path.join(root,'data','discussions.sql
  if(!orderToken)return json(res,503,{error:'Chưa cấu hình lưu đơn hàng vào Google Sheets.'});
  try{
  const response=await fetcher(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...order,token:orderToken}),signal:AbortSignal.timeout(15000)});
- const result=await response.json();if(!response.ok||result?.ok!==true||result.orderId!==order.orderId)throw Error();
+ const result=await response.json();if(result?.code==='VOUCHER_ALREADY_USED')return json(res,409,{error:'Voucher đã được sử dụng.',code:'VOUCHER_ALREADY_USED'});if(!response.ok||result?.ok!==true||result.orderId!==order.orderId)throw Error();
  return json(res,201,{orderId:order.orderId});
  }catch{return json(res,502,{error:'Chưa lưu được đơn hàng vào Google Sheets. Vui lòng thử lại.'})}
  }
