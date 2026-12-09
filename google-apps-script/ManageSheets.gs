@@ -8,6 +8,7 @@
 const BOOK_SHEET_NAME = 'Book Manage';
 const ORDER_SHEET_ID = 328326034;
 const ALLOWED_BOOK_ACTIONS = Object.freeze(['list', 'append', 'update', 'delete']);
+const LOCKED_DESCRIPTION_HEADERS = Object.freeze(['nội dung sách', 'mô tả sản phẩm', 'description']);
 const ORDER_HEADERS = Object.freeze([
   'Order ID', 'Created At', 'Name', 'Phone', 'Address', 'Items', 'Total (VND)', 'Status', 'Voucher', 'Device ID',
 ]);
@@ -141,6 +142,9 @@ function updateRow(sheet, row, values) {
   if (!validDataRow(sheet, row)) return respond({ ok: false, error: 'Invalid row.' });
   const data = validateValues(sheet, values, true);
   if (!data.ok) return respond(data);
+  if (data.entries.some(([header]) => LOCKED_DESCRIPTION_HEADERS.includes(header.trim().toLocaleLowerCase('vi-VN')))) {
+    return respond({ ok: false, error: 'Tạm thời không cho phép cập nhật cột nội dung hoặc mô tả qua API.' });
+  }
   data.entries.forEach(([header, value]) => {
     const column = data.headers.indexOf(header) + 1;
     sheet.getRange(row, column).setValue(safeCellValue(value));

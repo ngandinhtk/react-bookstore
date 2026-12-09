@@ -15,7 +15,7 @@ const translations = {
  'MỘT CHÚT GỢI Ý':'A LITTLE DIRECTION','Đi theo':'Follow your','sự tò mò.':'curiosity.','Bắt đầu bằng một cảm xúc,':'Start with a feeling,','một ý tưởng, một câu hỏi.':'an idea, a question.',
  '01 / CHẬM LẠI':'01 / SLOW DOWN','Cho một cuối tuần':'For a quieter','bình yên hơn.':'kind of weekend.','Khoảng lặng để đọc. Câu chuyện để nhớ.':'Space to pause. Stories to stay with.',
  'Khám phá danh sách ↗':'Explore the reading list ↗','02 / NHÌN LẠI':'02 / LOOK AGAIN','Một góc nhìn':'A different','thật khác.':'point of view.','Cuốn sách nhỏ. Ý tưởng rộng mở.':'Small books. Expansive ideas.',
- 'ĐÔI LỜI TỪ STILLLEAF':'A NOTE FROM STILLLEAF','Bớt ồn ào.':'Less noise.','Thêm chỗ cho câu chuyện.':'More room for stories.',
+ 'ĐÔI LỜI TỪ STILLLEAF':'A NOTE FROM STILLLEAF','Bớt đi ồn ào.':'Less noise.','Thêm chỗ cho câu chuyện.':'More room for stories.',
  'Một nhà sách hay là lời mời bạn nán lại, khám phá và tìm thấy điều mình chưa từng nghĩ sẽ tìm kiếm.':'A good bookshop is an invitation to linger, discover, and find something you didn’t know you were looking for.',
  'Tại đây, những tiếng nói bền lâu gặp gỡ những góc nhìn mới. Chọn một cuốn sách, lưu lại điều bạn thích và cùng trò chuyện sau mỗi trang đọc.':'Here, enduring voices meet fresh perspectives. Choose a book, save what interests you, and join the conversation after reading.',
  'Chúc bạn đọc vui, Stillleaf':'Happy reading, Stillleaf','Một cuốn sách hay, một khởi đầu đẹp.':'A good book is a good beginning.','Về kệ sách ↑':'Back to the shelves ↑',
