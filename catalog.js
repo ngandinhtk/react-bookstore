@@ -57,5 +57,33 @@ export function mapRows(rows) {
     }];
   });
 }
-export function createCatalog({fetcher=fetch,ttl=60000,clock=Date.now}={}){let cached=null,lastAttempt=null,lastSuccess=null,error=null,pending=null;async function refresh(){lastAttempt=clock();try{const res=await fetcher(CSV_URL,{signal:AbortSignal.timeout(15000),headers:{Accept:'text/csv'}});if(!res.ok||!res.headers.get('content-type')?.includes('text/csv'))throw Error('Không đọc được bảng sách.');const text=await res.text();const next=mapRows(parseCsv(text));cached=next;lastSuccess=new Date(clock()).toISOString();error=null}catch{error='Chưa đồng bộ được Google Sheets. Đang giữ bản cập nhật thành công gần nhất.'}finally{pending=null}}
-return {async get(){if(lastAttempt===null||clock()-lastAttempt>=ttl){if(!pending)pending=refresh();await pending}else if(pending)await pending;return {books:cached||[],source:'google-sheets',lastSyncedAt:lastSuccess,stale:!!error,error,available:cached!==null}},url:SHEET_URL};}
+export function createCatalog({fetcher=fetch,ttl=60000,clock=Date.now}={}){
+  let cached=null,lastAttempt=null,lastSuccess=null,error=null,pending=null;
+  async function refresh(){
+    lastAttempt=clock();
+    try{
+      const res=await fetcher(CSV_URL,{signal:AbortSignal.timeout(15000),headers:{Accept:'text/csv'}});
+      if(!res.ok||!res.headers.get('content-type')?.includes('text/csv'))throw Error('Không đọc được bảng sách.');
+      const text=await res.text();
+      cached=mapRows(parseCsv(text));
+      lastSuccess=new Date(clock()).toISOString();
+      error=null;
+    }catch{
+      error='Chưa đồng bộ được Google Sheets. Đang giữ bản cập nhật thành công gần nhất.';
+    }finally{
+      pending=null;
+    }
+  }
+  return {
+    async get(){
+      if(lastAttempt===null||clock()-lastAttempt>=ttl){
+        if(!pending)pending=refresh();
+        if(cached===null)await pending;
+      }else if(pending&&cached===null){
+        await pending;
+      }
+      return {books:cached||[],source:'google-sheets',lastSyncedAt:lastSuccess,stale:!!error,error,available:cached!==null};
+    },
+    url:SHEET_URL,
+  };
+}

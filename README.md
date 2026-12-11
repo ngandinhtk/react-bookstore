@@ -63,7 +63,7 @@ Có thể quản lý máy đọc sách ngay trong tab **Book Manage**, không c�
 
 Đây là quy trình nhận đơn thủ công qua Messenger/Zalo; website chưa xử lý thanh toán hoặc trừ kho tự động. Cập nhật giá, số lượng và trạng thái trong Google Sheets.
 
-Máy chủ đọc tối đa 1001 dòng sách trong A1:Z1002, lưu đệm 60 giây. Trang đang mở kiểm tra lại mỗi 60 giây; thay đổi có thể mất khoảng 1–2 phút để xuất hiện do thời điểm kiểm tra và bộ nhớ đệm Google. Không cần build lại khi chỉ sửa dữ liệu bảng.
+Máy chủ đọc tối đa 1001 dòng sách trong A1:Z1002, lưu đệm 60 giây. Khi hết hạn cache, máy chủ trả danh mục gần nhất ngay và cập nhật Google Sheets ở nền để trang không phải chờ nguồn dữ liệu. Trang đang mở kiểm tra lại mỗi 60 giây; thay đổi có thể mất khoảng 1–2 phút để xuất hiện do thời điểm kiểm tra và bộ nhớ đệm Google. Không cần build lại khi chỉ sửa dữ liệu bảng.
 
 Kết nối chỉ đọc, không sửa nội dung hay quyền chia sẻ bảng. Nội dung và thể loại hiển thị lấy trực tiếp từ Sheets; máy chủ không gọi AI để sinh hoặc ghi đè nội dung. Hiện URL CSV của tab truy cập được không cần đăng nhập; website chỉ trả về các trường danh mục đã chọn, không trả về ngày mua, giá mua, tiến độ đọc hay bài học cá nhân. Nếu quyền đọc của bảng thay đổi, kết nối sẽ báo lỗi và giữ bản đọc thành công gần nhất trong bộ nhớ máy chủ. Sau khi khởi động lại mà Google không truy cập được, website báo chưa tải được danh mục.
 
